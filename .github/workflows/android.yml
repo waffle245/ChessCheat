@@ -26,6 +26,7 @@ jobs:
       - name: Build Stockfish for Android arm64
         run: |
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
+          export PATH="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin:$PATH"
           git clone --depth 1 --branch sf_17.1 https://github.com/official-stockfish/Stockfish.git /tmp/stockfish
           make -C /tmp/stockfish/src -j2 build ARCH=armv8 COMP=ndk
           mkdir -p app/src/main/assets
