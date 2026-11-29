@@ -5,7 +5,6 @@ on:
     branches: [ main, master ]
 permissions:
   contents: read
-  actions: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -18,19 +17,20 @@ jobs:
       - uses: android-actions/setup-android@v3
       - name: Install Android NDK
         run: sdkmanager "ndk;27.2.12479018"
-      - name: Build Stockfish for Android arm64
-        env:
-          ANDROID_NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/27.2.12479018
+      - name: Install Gradle
         run: |
+          wget -q https://services.gradle.org/distributions/gradle-8.9-bin.zip
+          unzip -q gradle-8.9-bin.zip
+      - name: Build Stockfish for Android arm64
+        run: |
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
           git clone --depth 1 --branch sf_17.1 https://github.com/official-stockfish/Stockfish.git /tmp/stockfish
           make -C /tmp/stockfish/src -j2 build ARCH=armv8 COMP=ndk
           mkdir -p app/src/main/assets
           cp /tmp/stockfish/src/stockfish app/src/main/assets/stockfish
           chmod 755 app/src/main/assets/stockfish
       - name: Build debug APK
-        run: |
-          chmod +x ./gradlew 2>/dev/null || true
-          gradle --no-daemon assembleDebug
+        run: ./gradle-8.9/bin/gradle --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: ChessCheat-debug-apk
