@@ -32,7 +32,11 @@ class StockfishBridge(private val context: Context) {
             context.assets.open("stockfish").use { input -> target.outputStream().use { input.copyTo(it) } }
             check(target.setExecutable(true)) { "Could not make Stockfish executable." }
         }
-        return ProcessBuilder(target.absolutePath).redirectErrorStream(true).start().also {
+        context.assets.list("")?.filter { it.endsWith(".nnue") }?.forEach { asset ->
+            val network = java.io.File(context.filesDir, asset)
+            if (!network.exists()) context.assets.open(asset).use { input -> network.outputStream().use { input.copyTo(it) } }
+        }
+        return ProcessBuilder(target.absolutePath).directory(context.filesDir).redirectErrorStream(true).start().also {
             process = it
             writer = OutputStreamWriter(it.outputStream())
             reader = BufferedReader(InputStreamReader(it.inputStream()))
